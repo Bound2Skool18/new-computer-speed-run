@@ -1,0 +1,12 @@
+- name: Restart service
+  service:
+    name: "{{ item }}"
+    state: restarted
+  with_items:
+    - nginx
+    - apache2
+    - mysql
+
+- name: Notify user of changes
+  debug:
+    msg: "The system has been updated and services have been restarted."

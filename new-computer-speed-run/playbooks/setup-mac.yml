@@ -1,0 +1,32 @@
+- hosts: localhost
+  gather_facts: yes
+  roles:
+    - common
+    - dotfiles
+    - software
+    - vscode
+
+  tasks:
+    - name: Ensure Homebrew is installed
+      command: /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      when: ansible_os_family == "Darwin"
+
+    - name: Install essential software
+      homebrew:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - git
+        - node
+        - python
+        - docker
+      when: ansible_os_family == "Darwin"
+
+    - name: Set up dotfiles
+      copy:
+        src: "{{ item }}"
+        dest: "{{ ansible_env.HOME }}/{{ item }}"
+      loop:
+        - .bashrc
+        - .gitconfig
+      when: ansible_os_family == "Darwin"

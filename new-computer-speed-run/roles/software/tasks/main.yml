@@ -1,0 +1,43 @@
+- name: Install essential software packages
+  package:
+    name:
+      - git
+      - curl
+      - vim
+      - htop
+      - build-essential
+    state: present
+
+- name: Install Python and pip
+  package:
+    name:
+      - python3
+      - python3-pip
+    state: present
+
+- name: Install Node.js and npm
+  package:
+    name: nodejs
+    state: present
+
+- name: Install Docker
+  apt:
+    name: docker.io
+    state: present
+    update_cache: yes
+
+- name: Add user to the Docker group
+  user:
+    name: "{{ ansible_user }}"
+    group: docker
+    append: yes
+
+- name: Install Visual Studio Code
+  apt:
+    deb: https://go.microsoft.com/fwlink/?LinkID=760868
+    state: present
+
+- name: Clean up
+  apt:
+    autoremove: yes
+    autoclean: yes

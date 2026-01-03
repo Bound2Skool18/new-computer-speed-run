@@ -1,0 +1,17 @@
+{
+    "editor.fontSize": 14,
+    "editor.lineHeight": 1.5,
+    "editor.wordWrap": "on",
+    "files.autoSave": "onWindowChange",
+    "terminal.integrated.shell.osx": "/bin/zsh",
+    "terminal.integrated.shell.linux": "/bin/bash",
+    "git.enableSmartCommit": true,
+    "workbench.colorTheme": "Default Dark+",
+    "workbench.iconTheme": "vscode-icons",
+    "extensions.ignoreRecommendations": false,
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "javascript.suggest.autoImports": true,
+    "typescript.suggest.autoImports": true
+}

@@ -1,0 +1,20 @@
+- name: Install Visual Studio Code
+  apt:
+    name: code
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Install Visual Studio Code
+  homebrew:
+    name: visual-studio-code
+    state: present
+  when: ansible_os_family == "Darwin"
+
+- name: Copy VSCode settings
+  copy:
+    src: settings.json
+    dest: ~/.config/Code/User/settings.json
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  when: ansible_os_family in ["Debian", "Darwin"]

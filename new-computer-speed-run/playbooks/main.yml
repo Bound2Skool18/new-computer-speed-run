@@ -1,0 +1,73 @@
+- hosts: all
+  become: yes
+  tasks:
+    - name: Include common role
+      include_role:
+        name: common
+
+    - name: Include dotfiles role
+      include_role:
+        name: dotfiles
+
+    - name: Include software role
+      include_role:
+        name: software
+
+    - name: Include vscode role
+      include_role:
+        name: vscode
+
+    - name: Create VS Code user directory
+      file:
+        path: "{{ ansible_env.HOME }}/Library/Application Support/Code/User"
+        state: directory
+        mode: '0755'
+      when: ansible_os_family == "Darwin"
+
+    - name: Create VS Code user directory (Linux)
+      file:
+        path: "{{ ansible_env.HOME }}/.config/Code/User"
+        state: directory
+        mode: '0755'
+      when: ansible_os_family == "Debian"
+
+    - name: Copy VS Code settings
+      copy:
+        src: settings.json
+        dest: "{{ ansible_env.HOME }}/Library/Application Support/Code/User/settings.json"
+      when: ansible_os_family == "Darwin"
+      ignore_errors: yes
+
+    - name: Install VS Code extensions
+      command: "code --install-extension {{ item }}"
+      with_items:
+        - ms-python.python
+        - esbenp.prettier-vscode
+      register: result
+      changed_when: "'already installed' not in result.stdout"
+
+    - name: Install Docker (Linux)
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Add user to the Docker group (Linux)
+      user:
+        name: "{{ ansible_user }}"
+        group: docker
+        append: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Install Visual Studio Code (Linux)
+      apt:
+        deb: https://go.microsoft.com/fwlink/?LinkID=760868
+        state: present
+      when: ansible_os_family == "Debian"
+
+    - name: Install Visual Studio Code (Mac)
+      homebrew_cask:
+        name: visual-studio-code
+        state: present
+      when: ansible_os_family == "Darwin"

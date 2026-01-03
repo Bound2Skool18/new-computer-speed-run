@@ -1,0 +1,72 @@
+- hosts: all
+  become: yes
+  tasks:
+    - name: Update apt package index
+      apt:
+        update_cache: yes
+
+    - name: Install essential packages
+      apt:
+        name:
+          - git
+          - curl
+          - build-essential
+          - python3-pip
+          - python3-venv
+        state: present
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Ensure Docker is running
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Install Node.js and npm
+      apt:
+        name: nodejs
+        state: present
+
+    - name: Install Yarn
+      npm:
+        name: yarn
+        global: yes
+
+    - name: Install Visual Studio Code
+      apt:
+        deb: https://go.microsoft.com/fwlink/?LinkID=760868
+        state: present
+
+    - name: Clone dotfiles repository
+      git:
+        repo: 'https://github.com/Bound2Skool18/dotfiles.git'
+        dest: ~/dotfiles
+
+    - name: Create symlinks for dotfiles
+      file:
+        src: ~/dotfiles/.bashrc
+        dest: ~/.bashrc
+        state: link
+
+    - name: Create symlinks for gitconfig
+      file:
+        src: ~/dotfiles/.gitconfig
+        dest: ~/.gitconfig
+        state: link
+
+    - name: Install Python packages
+      pip:
+        name:
+          - requests
+          - flask
+          - django
+        state: present
+
+    - name: Clean up
+      apt:
+        autoremove: yes
+        autoclean: yes
